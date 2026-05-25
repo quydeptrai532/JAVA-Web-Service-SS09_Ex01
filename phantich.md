@@ -1,0 +1,5 @@
+# 3 Lý do tuyệt đối không dùng System.out.println() trên Production
+
+1. **Không lưu trữ và quản lý được lịch sử (Mất dữ liệu khi restart):** `System.out.println()` chỉ in ra console (standard output). Khi server tắt hoặc khởi động lại, toàn bộ log trên console sẽ bị mất. Hệ thống logging chuẩn (như SLF4J/Logback) cho phép lưu log ra file, tự động cắt file theo ngày (rolling) hoặc theo dung lượng để dễ dàng truy vết sau này.
+2. **Không có phân loại cấp độ Log (Log Levels):** Khi dùng `System.out`, mọi dòng in ra đều như nhau. Với Logger, bạn có thể phân chia thành các mức độ: `DEBUG`, `INFO`, `WARN`, `ERROR`. Nhờ đó, trên Production bạn có thể cấu hình chỉ in `INFO` và `ERROR` để giảm rác log, còn khi dev thì bật `DEBUG`.
+3. **Hiệu năng kém (Giảm tốc độ hệ thống):** `System.out.println()` là một lời gọi đồng bộ (synchronized) và chặn (blocking) luồng thực thi (thread). Trong các hệ thống chịu tải cao như **Flash Sale**, việc gọi lệnh này liên tục sẽ gây nghẽn cổ chai (bottleneck) nghiêm trọng, làm chậm tốc độ xử lý request của server.
